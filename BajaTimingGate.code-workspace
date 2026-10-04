@@ -1,0 +1,9 @@
+{
+  "folders": [
+    { "name": "Receiver (ESP-12E)", "path": "WirelessDemo12E - Receiver" },
+    { "name": "Transmitter (ESP-12E)", "path": "WirelessDemo12E - Transmitter" },
+    { "name": "Web Server Demo", "path": "WebServerDemo" },
+    { "name": "Arduino Test", "path": "ArduinoTest" }
+  ],
+  "settings": {}
+}
