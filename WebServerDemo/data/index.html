@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 LED Control</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background-color: #f4f4f9; }
+    h1 { color: #333; }
+    .status-box { font-size: 24px; margin: 20px; }
+    .button {
+      padding: 16px 36px; margin: 15px; font-size: 18px; font-weight: bold;
+      border: none; border-radius: 8px; cursor: pointer; transition: 0.2s;
+    }
+    .on { background-color: #4CAF50; color: white; }
+    .on:hover { background-color: #45a049; }
+    .off { background-color: #f44336; color: white; }
+    .off:hover { background-color: #da190b; }
+  </style>
+</head>
+<body>
+  <h1>ESP32 LED Control</h1>
+  <div class="status-box">
+    Status: <span id="ledStatus">%STATE%</span>
+  </div>
+  <button class="button on" onclick="setLed('/led/on')">Turn ON</button>
+  <button class="button off" onclick="setLed('/led/off')">Turn OFF</button>
+
+  <script>
+    function setLed(endpoint) {
+      fetch(endpoint)
+        .then(response => response.text())
+        .then(state => {
+          document.getElementById('ledStatus').innerText = state;
+        });
+    }
+  </script>
+</body>
+</html>
