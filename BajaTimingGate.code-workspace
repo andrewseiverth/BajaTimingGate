@@ -15,6 +15,10 @@
     {
       "name": "Arduino Test",
       "path": "ArduinoTest"
+    },
+    {
+      "name": "Get MAC Address",
+      "path": "Get MAC Address"
     }
   ],
   "settings": {}
