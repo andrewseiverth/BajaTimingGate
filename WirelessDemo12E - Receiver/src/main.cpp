@@ -22,7 +22,10 @@ typedef struct struct_message {
   float c;
 } struct_message;
 
-struct_message data;  // declares AND initializes since it is global var
+struct_message data {
+  .stage = 0,
+  .ping = 0
+};
 
 void OnDataSent(uint8_t* mac_addr, uint8_t sendStatus) {
   Serial.print("Send Status: ");

@@ -22,22 +22,24 @@ typedef struct struct_message {
   float c;
 } struct_message;
 
-struct_message data;  // declares AND initializes since it is global var
+struct_message data{.stage = 0, .ping = 0};
 
 void OnDataSent(uint8_t* mac_addr, uint8_t sendStatus) {
-  Serial.print("Send Status: ");
-  if (sendStatus == 0) {
-    Serial.println("SUCCESS");
-  } else {
-    Serial.println("FAIL");
-  }
+  if (data.stage == 4) {
+    Serial.print("Send Status: ");
+    if (sendStatus == 0) {
+      Serial.println("SUCCESS");
+    } else {
+      Serial.println("FAIL");
+    }
 
-  Serial.print("Destination: ");
-  for (int i = 0; i < 6; i++) {
-    Serial.printf("%02X", mac_addr[i]);
-    if (i < 5) Serial.print(":");
+    Serial.print("Destination: ");
+    for (int i = 0; i < 6; i++) {
+      Serial.printf("%02X", mac_addr[i]);
+      if (i < 5) Serial.print(":");
+    }
+    Serial.println("\n");
   }
-  Serial.println("\n");
 }
 
 void OnDataRecv(uint8_t* mac, uint8_t* incomingData, uint8_t len) {
@@ -95,11 +97,10 @@ void setup() {  // FOR SENDER BOARD
     delay(10);
   }
   data.stage = 3;
-  esp_now_send(broadcastAddress1,(uint8_t*)&data,sizeof(data));
+  esp_now_send(broadcastAddress1, (uint8_t*)&data, sizeof(data));
   while (data.stage != 4) {
     esp_yield();
   }
-
 }
 
 void loop() {  // only for sender
