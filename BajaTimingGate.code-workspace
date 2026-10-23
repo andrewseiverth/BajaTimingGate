@@ -19,6 +19,18 @@
     {
       "name": "Get MAC Address",
       "path": "Get MAC Address"
+    },
+    {
+      "name": "Main Project",
+      "path": "Main Project"
+    },
+    {
+      "name": "Transmitter",
+      "path": "../../../../../../OneDrive/OneDrive - The Ohio State University/Baja/Platform IO Projects/Baja Timing Gate/Transmitter"
+    },
+    {
+      "name": "Receiver",
+      "path": "../../../../../../OneDrive/OneDrive - The Ohio State University/Baja/Platform IO Projects/Baja Timing Gate/Receiver"
     }
   ],
   "settings": {}
