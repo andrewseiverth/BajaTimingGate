@@ -2,35 +2,35 @@
   "folders": [
     {
       "name": "Receiver (ESP-12E)",
-      "path": "WirelessDemo12E - Receiver"
+      "path": "Demos/WirelessDemo12E - Receiver"
     },
     {
       "name": "Transmitter (ESP-12E)",
-      "path": "WirelessDemo12E - Transmitter"
+      "path": "Demos/WirelessDemo12E - Transmitter"
     },
     {
       "name": "Web Server Demo",
-      "path": "WebServerDemo"
+      "path": "Demos/WebServerDemo"
     },
     {
       "name": "Arduino Test",
-      "path": "ArduinoTest"
+      "path": "Demos/ArduinoTest"
     },
     {
       "name": "Get MAC Address",
-      "path": "Get MAC Address"
+      "path": "Demos/Get MAC Address"
     },
     {
       "name": "Main Project",
-      "path": "Main Project"
+      "path": "Demos/ESP32-NOW"
     },
     {
       "name": "Transmitter",
-      "path": "../../../../../../OneDrive/OneDrive - The Ohio State University/Baja/Platform IO Projects/Baja Timing Gate/Transmitter"
+      "path": "Transmitter"
     },
     {
       "name": "Receiver",
-      "path": "../../../../../../OneDrive/OneDrive - The Ohio State University/Baja/Platform IO Projects/Baja Timing Gate/Receiver"
+      "path": "Receiver"
     }
   ],
   "settings": {}
