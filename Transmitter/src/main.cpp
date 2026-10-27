@@ -14,7 +14,7 @@
 #include <WiFi.h>
 
 // REPLACE WITH YOUR RECEIVER MAC Address
-uint8_t broadcastAddress[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+uint8_t broadcastAddress[] = {0xE8, 0xF6, 0x0A, 0xD1, 0xCF, 0x7C};
 
 // Structure example to send data
 // Must match the receiver structure

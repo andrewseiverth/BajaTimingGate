@@ -17,7 +17,7 @@
 
 // LED Positive Pin Location
 // connect positive to this pin, negative to ground
-uint8_t digitalPin = 13;
+const uint8_t digitalPin = 13;
 
 // Structure example to receive data
 // Must match the sender structure
@@ -64,6 +64,7 @@ void OnDataRecv(const uint8_t * mac, const uint8_t *incomingData, int len) {
   Serial.print("Bool: ");
   Serial.println(myData.triggered);
   Serial.println();
+  
   toggleLight(myData.triggered);
 }
 

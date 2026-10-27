@@ -1,17 +1,34 @@
-// Script to find the MAC Address of an ESP32
-
 #include <Arduino.h>
 #include <WiFi.h>
 
-void setup(){
-  Serial.begin(115200); // start serial communication at 115,200 bit/sec
+void printFormattedMac() {
+  uint8_t mac[6];
+  WiFi.macAddress(mac); // Fills the array with raw MAC bytes
 
-  WiFi.mode(WIFI_STA); // Wifi station mode (like normal device that connects to wifi network)
-
-  Serial.print("[DEFAULT] ESP32 Board MAC Address: ");
-  Serial.println(WiFi.macAddress());
+  Serial.print("uint8_t broadcastAddress[] = {");
+  for (int i = 0; i < 6; i++) {
+    Serial.printf("0x%02X", mac[i]);
+    if (i < 5) {
+      Serial.print(", ");
+    }
+  }
+  Serial.println("};");
 }
 
-void loop(){
+void setup() {
+  Serial.begin(115200);
 
+  // USB CDC delay for ESP32-S3 boards
+  delay(1500);
+  while (!Serial && millis() < 5000);
+
+  WiFi.mode(WIFI_STA);
+  delay(100);
+
+  Serial.println("\n--- Copy and Paste for ESP-NOW ---");
+  printFormattedMac();
+}
+
+void loop() {
+  // Nothing needed in loop
 }
