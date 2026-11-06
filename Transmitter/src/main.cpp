@@ -1,66 +1,54 @@
+// ESP32-S3 ESP-NOW Transmitter: laser beam broken triggers the receiver's LED on, beam connected LED off.
 #include <Arduino.h>
-#include <esp_now.h>
 #include <WiFi.h>
+#include <esp_now.h>
 
-// Make sure this matches your RECEIVER'S MAC address
-uint8_t broadcastAddress[] = {0xE8, 0xF6, 0x0A, 0xD1, 0xCF, 0x7C};
+#define PIN 47 // infrared signal pin
 
-typedef struct struct_message {
-  bool triggered;
-} struct_message;
+// RECEIVER's MAC address here
+uint8_t receiverMac[] = {0xE8, 0xF6, 0x0A, 0xCE, 0x2A, 0xD0};
 
-struct_message myData;
-esp_now_peer_info_t peerInfo;
+// track status of LED
+// LED off at start
+bool ledOn = false; 
 
-void sendInterrupt(bool status) {
-  myData.triggered = status;
-  esp_err_t result = esp_now_send(broadcastAddress, (uint8_t *)&myData, sizeof(myData));
-  
-  if (result == ESP_OK) {
-    Serial.println("Sent with success");
-  } else {
-    Serial.println("Error sending the data");
-  }
-}
-
-void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status) {
-  Serial.print("Last Packet Send Status:\t");
-  Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
-}
+void toggleLED(bool *ledOn);
 
 void setup() {
   Serial.begin(115200);
-  delay(1500); // Allow USB-CDC to initialize
 
   WiFi.mode(WIFI_STA);
+  esp_now_init();
 
-  if (esp_now_init() != ESP_OK) {
-    Serial.println("Error initializing ESP-NOW");
-    return;
-  }
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, receiverMac, 6);
+  esp_now_add_peer(&peer);
 
-  esp_now_register_send_cb(OnDataSent);
-
-  // Clear memory to prevent invalid garbage configurations
-  memset(&peerInfo, 0, sizeof(peerInfo));
-  memcpy(peerInfo.peer_addr, broadcastAddress, 6);
-  peerInfo.channel = 0;
-  peerInfo.encrypt = false;
-
-  if (esp_now_add_peer(&peerInfo) != ESP_OK) {
-    Serial.println("Failed to add peer");
-    return;
-  }
-
-  Serial.println("Transmitter ready. Starting test loop...");
+  pinMode(PIN, INPUT);
 }
 
 void loop() {
-  Serial.println("Attempting to turn light on...");
-  sendInterrupt(true);
-  delay(2000);
+  // signal broke (laser triggered)
+  if (digitalRead(PIN) == LOW) {
+    if (ledOn == false)
+    {
+      toggleLED(&ledOn);
+    }
+    
+  } 
+  // laser no longer triggered
+  else if (digitalRead(PIN) == HIGH) {
+    if (ledOn == true)
+    {
+      toggleLED(&ledOn);
+    }
+  }
+}
 
-  Serial.println("Attempting to turn light off...");
-  sendInterrupt(false);
-  delay(2000);
+void toggleLED(bool *ledOn)
+{
+  *ledOn = !*ledOn;
+  uint8_t data = *ledOn;
+  esp_now_send(receiverMac, &data, 1);
+  Serial.println(ledOn ? "Sent: ON" : "Sent: OFF");
 }
