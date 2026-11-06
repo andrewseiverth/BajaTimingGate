@@ -1,98 +1,54 @@
-/*
-  Rui Santos
-  Complete project details at https://RandomNerdTutorials.com/esp-now-esp32-arduino-ide/
-  
-  Permission is hereby granted, free of charge, to any person obtaining a copy
-  of this software and associated documentation files.
-  
-  The above copyright notice and this permission notice shall be included in all
-  copies or substantial portions of the Software.
-*/
-
+// ESP32-S3 ESP-NOW Transmitter: laser beam broken triggers the receiver's LED on, beam connected LED off.
 #include <Arduino.h>
-#include <esp_now.h>
 #include <WiFi.h>
+#include <esp_now.h>
 
-// REPLACE WITH YOUR RECEIVER MAC Address
-uint8_t broadcastAddress[] = {0xE8, 0xF6, 0x0A, 0xD1, 0xCF, 0x7C};
+#define PIN 47 // infrared signal pin
 
-// Structure example to send data
-// Must match the receiver structure
-typedef struct struct_message {
-  bool triggered;
-  // can add additional data here
-} struct_message;
+// RECEIVER's MAC address here
+uint8_t receiverMac[] = {0xE8, 0xF6, 0x0A, 0xCE, 0x2A, 0xD0};
 
-// Create a struct_message called myData
-struct_message myData;
+// track status of LED
+// LED off at start
+bool ledOn = false; 
 
-esp_now_peer_info_t peerInfo;
+void toggleLED(bool *ledOn);
 
-// prototypes (functions located at bottom of file)
-void sendInterrupt(bool status);
-void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status);
-
- 
 void setup() {
-  // Init Serial Monitor
   Serial.begin(115200);
- 
-  // Set device as a Wi-Fi Station
+
   WiFi.mode(WIFI_STA);
+  esp_now_init();
 
-  // Init ESP-NOW
-  if (esp_now_init() != ESP_OK) {
-    Serial.println("Error initializing ESP-NOW");
-    return;
-  }
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, receiverMac, 6);
+  esp_now_add_peer(&peer);
 
-  // Once ESPNow is successfully Init, we will register for Send CB to
-  // get the status of Transmitted packet
-  esp_now_register_send_cb(OnDataSent);
-  
-  // Register peer
-  memcpy(peerInfo.peer_addr, broadcastAddress, 6);
-  peerInfo.channel = 0;  
-  peerInfo.encrypt = false;
-  
-  // Add peer        
-  if (esp_now_add_peer(&peerInfo) != ESP_OK){
-    Serial.println("Failed to add peer");
-    return;
-  }
+  pinMode(PIN, INPUT);
 }
- 
+
 void loop() {
-  
-  // remote trigger LED on
-  Serial.println("Attempting to turn light on...");
-  sendInterrupt(true);
-  delay(2000);
-
-  // remote trigger LED off
-  Serial.println("Attempting to turn light off...");
-  sendInterrupt(false);
-  delay(2000);
+  // signal broke (laser triggered)
+  if (digitalRead(PIN) == LOW) {
+    if (ledOn == false)
+    {
+      toggleLED(&ledOn);
+    }
+    
+  } 
+  // laser no longer triggered
+  else if (digitalRead(PIN) == HIGH) {
+    if (ledOn == true)
+    {
+      toggleLED(&ledOn);
+    }
+  }
 }
 
-void sendInterrupt(bool status)
+void toggleLED(bool *ledOn)
 {
-  // Set values to send
-  myData.triggered = status;
-  
-  // Send message via ESP-NOW
-  esp_err_t result = esp_now_send(broadcastAddress, (uint8_t *) &myData, sizeof(myData));
-   
-  if (result == ESP_OK) {
-    Serial.println("Sent with success");
-  }
-  else {
-    Serial.println("Error sending the data");
-  }
-}
-
-// callback when data is sent
-void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status) {
-  Serial.print("\r\nLast Packet Send Status:\t");
-  Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
+  *ledOn = !*ledOn;
+  uint8_t data = *ledOn;
+  esp_now_send(receiverMac, &data, 1);
+  Serial.println(ledOn ? "Sent: ON" : "Sent: OFF");
 }

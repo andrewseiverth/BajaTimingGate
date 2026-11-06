@@ -1,28 +1,12 @@
 {
   "folders": [
     {
-      "name": "Receiver (ESP-12E)",
-      "path": "Demos/WirelessDemo12E - Receiver"
-    },
-    {
-      "name": "Transmitter (ESP-12E)",
-      "path": "Demos/WirelessDemo12E - Transmitter"
-    },
-    {
       "name": "Web Server Demo",
       "path": "Demos/WebServerDemo"
     },
     {
-      "name": "Arduino Test",
-      "path": "Demos/ArduinoTest"
-    },
-    {
       "name": "Get MAC Address",
       "path": "Get MAC Address"
-    },
-    {
-      "name": "Main Project",
-      "path": "Demos/ESP32-NOW"
     },
     {
       "name": "Transmitter",
