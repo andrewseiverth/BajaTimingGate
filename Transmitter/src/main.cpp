@@ -7,7 +7,7 @@
 #define IR_PIN 47 // infrared signal pin
 
 // RECEIVER's MAC address here
-uint8_t receiverMac[] = {0xE8, 0xF6, 0x0A, 0xCE, 0x2A, 0xD0};
+uint8_t receiverMac[] = {0xE8, 0xF6, 0x0A, 0xD2, 0xDF, 0xF4};
 uint8_t data = true; // data to send
 
 void setup() 

@@ -14,21 +14,21 @@
 #define IR_PIN 47 // infrared signal pin
 #define LED_PIN 48  // onboard RGB LED: GPIO48 on DevKitC-1 v1.1
 // Define TM1637 connection pins
-#define CLK_PIN 18
-#define DIO_PIN 19
+#define CLK_PIN 36
+#define DIO_PIN 35
 
 TM1637Display display(CLK_PIN, DIO_PIN);
 
 unsigned long elapsedTime;
 bool gateTriggered = false;
 
-void updateStopwatchDisplay(int msElapsed);
+void updateStopwatchDisplay(unsigned long msElapsed);
 
 void onReceive(const uint8_t *mac, const uint8_t *data, int len) 
 {
   gateTriggered = data[0];
-  neopixelWrite(LED_PIN, 0, 255, 0);
   Serial.println("Second Gate Triggered.");
+  gateTriggered = true;
 }
 
 void setup() 
@@ -50,36 +50,42 @@ void setup()
 
 void loop() 
 { 
+  Serial.println("Waiting for gate to trigger...");
   // gate broken
   if (digitalRead(IR_PIN) == LOW) 
   {
     elapsedTime = millis(); // save start time
-    while (!gateTriggered){}; // wait until 2nd gate broken
+    neopixelWrite(LED_PIN, 0, 255, 0);
+    Serial.println("First gate triggered! Starting timer!");
+    while (!gateTriggered){
+      delay(1); // stop ESP32 from bugging out. fix wait logic later
+    } // wait until 2nd gate broken
     elapsedTime = (millis() - elapsedTime); // calculate elapsed time (in ms)
     neopixelWrite(LED_PIN, 255, 0, 0);
-    gateTriggered = false; // reset 2nd gate
     Serial.printf("Split time was %lu ms.\n", elapsedTime);
-    updateStopwatchDisplay(elapsedTime);
+    //updateStopwatchDisplay(elapsedTime);
+    display.showNumberDecEx(elapsedTime);
 
-    delay(1000);
+    delay(1000); //debounce sorta
+    gateTriggered = false; // reset 2nd gate
     neopixelWrite(LED_PIN, 0, 0, 0);
   } 
 }
 
 // displays times on digital clock display in seconds.milliseconds
-void updateStopwatchDisplay(int msElapsed) {
+void updateStopwatchDisplay(unsigned long msElapsed) {
   int seconds = msElapsed / 1000;
 
-  if (!(seconds > 99))
+  if (seconds <= 99) // less than max number of seconds
   {
-    int milliseconds = msElapsed % 1000;
-    int displayValue = (seconds * 100) + milliseconds;
-    display.showNumberDecEx(displayValue, 0x20, true); 
+    int hundredths = (msElapsed % 1000) / 10;
+    int displayValue = (seconds * 100) + hundredths;
+    display.showNumberDecEx(displayValue, 0x40, true); 
   }
   else
   {
     // overflow
     Serial.println("Overflow! The car was too slow! Time greater than 99 seconds can't be shown on display!");
-    display.showNumberDecEx(9999, 0x20, true);
+    display.showNumberDecEx(9999, 0x40, true);
   }
 }
