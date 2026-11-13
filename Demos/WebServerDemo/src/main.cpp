@@ -1,71 +1,60 @@
-// LED control webserver demo
-// from https://www.oceanlabz.in/getting-started-with-esp32-wi-fi/#What_is_Access_Point_Mode
-
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
-#include <LittleFS.h>
 
-// Access Point credentials
-const char* ssid = "ESP32_Hotspot";
-const char* password = "password";
+// Access point settings. Password must be at least 8 characters,
+// or set it to nullptr for an open network.
+const char *AP_SSID = "ESP32-S3-AP";
+const char *AP_PASSWORD = "esp32pass123";
 
 WebServer server(80);
 
-const int ledPin = 2;
-bool ledState = LOW;
-
 void handleRoot() {
-  if (!LittleFS.exists("/index.html")) {
-    server.send(404, "text/plain", "File Not Found. Did you upload the LittleFS filesystem image?");
-    return;
-  }
-
-  File file = LittleFS.open("/index.html", "r");
-  String html = file.readString();
-  file.close();
-
-  // Substitute the initial placeholder
-  html.replace("%STATE%", ledState ? "ON" : "OFF");
+  String html =
+      "<!DOCTYPE html><html><head>"
+      "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+      "<title>ESP32-S3</title>"
+      "<style>"
+      "body{font-family:sans-serif;max-width:480px;margin:40px auto;padding:0 16px}"
+      "h1{margin-bottom:4px}"
+      "</style></head><body>"
+      "<h1>Hello from the ESP32-S3!</h1>"
+      "<p>This page is served by the board's own Wi-Fi network.</p>"
+      "<p>Uptime: " + String(millis() / 1000) + " s</p>"
+      "<p>Connected clients: " + String(WiFi.softAPgetStationNum()) + "</p>"
+      "<p>Free heap: " + String(ESP.getFreeHeap()) + " bytes</p>"
+      "</body></html>";
   server.send(200, "text/html", html);
 }
 
-void handleLedOn() {
-  digitalWrite(ledPin, HIGH);
-  ledState = true;
-  server.send(200, "text/plain", "ON");
-}
-
-void handleLedOff() {
-  digitalWrite(ledPin, LOW);
-  ledState = false;
-  server.send(200, "text/plain", "OFF");
+void handleNotFound() {
+  server.send(404, "text/plain", "404: Not found");
 }
 
 void setup() {
   Serial.begin(115200);
-  pinMode(ledPin, OUTPUT);
-  digitalWrite(ledPin, ledState);
+  delay(1000);
 
-  // Initialize LittleFS
-  if (!LittleFS.begin(true)) {
-    Serial.println("An Error has occurred while mounting LittleFS");
-    return;
+  Serial.println("Hello!");
+
+  WiFi.mode(WIFI_AP);
+  if (!WiFi.softAP(AP_SSID, AP_PASSWORD)) {
+    Serial.println("Failed to start access point");
+    while (true) {
+      delay(1000);
+    }
   }
 
-  // Start Access Point
-  WiFi.softAP(ssid, password);
-  Serial.println("Access Point Started");
-  Serial.print("AP IP Address: ");
-  Serial.println(WiFi.softAPIP()); // should be 192.168.1.4
+  Serial.println();
+  Serial.print("Access point started: ");
+  Serial.println(AP_SSID);
+  Serial.print("Open http://");
+  Serial.println(WiFi.softAPIP());  // default is 192.168.4.1
 
-  // Define server endpoints
-  server.on("/", HTTP_GET, handleRoot);
-  server.on("/led/on", HTTP_GET, handleLedOn);
-  server.on("/led/off", HTTP_GET, handleLedOff);
-
+  server.on("/", handleRoot);
+  server.onNotFound(handleNotFound);
   server.begin();
-  Serial.println("HTTP Server started");
+  Serial.println("HTTP server started");
 }
 
 void loop() {

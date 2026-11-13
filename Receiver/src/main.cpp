@@ -17,12 +17,12 @@
 #define CLK_PIN 36
 #define DIO_PIN 35
 
+#define TI_PIN 17 // test input pin, alternative to second gate
+
 TM1637Display display(CLK_PIN, DIO_PIN);
 
 unsigned long elapsedTime;
 bool gateTriggered = false;
-
-void updateStopwatchDisplay(unsigned long msElapsed);
 
 void onReceive(const uint8_t *mac, const uint8_t *data, int len) 
 {
@@ -40,52 +40,53 @@ void setup()
   esp_now_register_recv_cb(onReceive);
 
   pinMode(IR_PIN, INPUT); // setup pin laser pin
+  pinMode(TI_PIN, INPUT); // setup test input pin
 
   // setup display
   display.setBrightness(5);
   display.clear();
 
-  updateStopwatchDisplay(0);
+  display.showNumberDecEx(0, 0x20, true);
 }
 
 void loop() 
 { 
   Serial.println("Waiting for gate to trigger...");
   // gate broken
-  if (digitalRead(IR_PIN) == LOW) 
+  if (digitalRead(IR_PIN) == HIGH) // should be LOW
   {
     elapsedTime = millis(); // save start time
     neopixelWrite(LED_PIN, 0, 255, 0);
     Serial.println("First gate triggered! Starting timer!");
+    /*
     while (!gateTriggered){
       delay(1); // stop ESP32 from bugging out. fix wait logic later
     } // wait until 2nd gate broken
+    */
+    
+    while (digitalRead(TI_PIN) == LOW)
+    {
+      display.showNumberDecEx((millis() - elapsedTime)/10, 0x20, true);
+      delay(1); // stop ESP32 from bugging out. fix wait logic later
+    } // wait until 2nd gate broken
+
     elapsedTime = (millis() - elapsedTime); // calculate elapsed time (in ms)
     neopixelWrite(LED_PIN, 255, 0, 0);
     Serial.printf("Split time was %lu ms.\n", elapsedTime);
-    //updateStopwatchDisplay(elapsedTime);
-    display.showNumberDecEx(elapsedTime);
 
+    if (elapsedTime <= 9999) // less than max number of seconds
+    {
+      display.showNumberDecEx(elapsedTime/10, 0x40, true);
+    }
+    else
+    {
+      // overflow
+      Serial.println("Overflow! The car was too slow! Time greater than 99 seconds can't be shown on display!");
+      display.showNumberDecEx(9999, 0x40, true);
+    }
+    
     delay(1000); //debounce sorta
     gateTriggered = false; // reset 2nd gate
     neopixelWrite(LED_PIN, 0, 0, 0);
   } 
-}
-
-// displays times on digital clock display in seconds.milliseconds
-void updateStopwatchDisplay(unsigned long msElapsed) {
-  int seconds = msElapsed / 1000;
-
-  if (seconds <= 99) // less than max number of seconds
-  {
-    int hundredths = (msElapsed % 1000) / 10;
-    int displayValue = (seconds * 100) + hundredths;
-    display.showNumberDecEx(displayValue, 0x40, true); 
-  }
-  else
-  {
-    // overflow
-    Serial.println("Overflow! The car was too slow! Time greater than 99 seconds can't be shown on display!");
-    display.showNumberDecEx(9999, 0x40, true);
-  }
 }
