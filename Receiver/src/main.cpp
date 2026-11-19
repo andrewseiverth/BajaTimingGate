@@ -17,18 +17,18 @@
 #define CLK_PIN 36
 #define DIO_PIN 35
 
-#define TI_PIN 17 // test input pin, alternative to second gate
+//#define TI_PIN 17 // test input pin, alternative to second gate
 
 TM1637Display display(CLK_PIN, DIO_PIN);
 
-unsigned long elapsedTime;
+unsigned long startTime, triggerTime, elapsedTime;
 bool gateTriggered = false;
 
 void onReceive(const uint8_t *mac, const uint8_t *data, int len) 
 {
-  gateTriggered = data[0];
+  triggerTime = millis();
   Serial.println("Second Gate Triggered.");
-  gateTriggered = true;
+  gateTriggered = data[0]; // true
 }
 
 void setup() 
@@ -40,7 +40,7 @@ void setup()
   esp_now_register_recv_cb(onReceive);
 
   pinMode(IR_PIN, INPUT); // setup pin laser pin
-  pinMode(TI_PIN, INPUT); // setup test input pin
+  //pinMode(TI_PIN, INPUT); // setup test input pin
 
   // setup display
   display.setBrightness(5);
@@ -55,18 +55,13 @@ void loop()
   // gate broken
   if (digitalRead(IR_PIN) == HIGH) // should be LOW
   {
-    elapsedTime = millis(); // save start time
+    startTime = millis(); // save start time
     neopixelWrite(LED_PIN, 0, 255, 0);
     Serial.println("First gate triggered! Starting timer!");
-    /*
-    while (!gateTriggered){
-      delay(1); // stop ESP32 from bugging out. fix wait logic later
-    } // wait until 2nd gate broken
-    */
     
-    while (digitalRead(TI_PIN) == LOW)
+    while (!gateTriggered)
     {
-      display.showNumberDecEx((millis() - elapsedTime)/10, 0x20, true);
+      display.showNumberDecEx((millis() - startTime)/10, 0x20, true);
       delay(1); // stop ESP32 from bugging out. fix wait logic later
     } // wait until 2nd gate broken
 

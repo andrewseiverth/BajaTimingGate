@@ -17,9 +17,13 @@
       "path": "Receiver"
     },
     {
-      "name": "oisuadhfgasuhf",
-      "path": "../../../../../../OneDrive/OneDrive - The Ohio State University/Baja/Platform IO Projects/Baja Timing Gate/oisuadhfgasuhf"
+      "name": "DualCore",
+      "path": "Demos/DualCore"
     }
   ],
-  "settings": {}
+  "settings": {
+    "cSpell.words": [
+      "neopixel"
+    ]
+  }
 }

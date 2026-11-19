@@ -1,3 +1,6 @@
+// not working in any way
+// code to use two cores
+
 #include <Arduino.h>
 
 // Task on Core 0: Read sensors continuously
