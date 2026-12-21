@@ -25,7 +25,7 @@ Some of the code associated with the prototype is in the dev branch.
 - Laser connected to ESP32 by optocoupler used to step down higher voltage signal output from laser to 3.3V logic (frying ESP32 not good)
 - 3 segment Display (not pictured) to display last time in centiseconds (two decimal places of precision)
 
-![Wiring of Prototype](docs/images/PrototypeWiring.jpeg)
+![Wiring of Prototype](Docs/images/PrototypeWiring.jpeg)
 
 ### Transmitter Wiring
 
